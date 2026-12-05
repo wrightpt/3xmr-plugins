@@ -1,11 +1,11 @@
 {
   "name": "3xmr",
-  "version": "0.1.0",
-  "description": "Connect your agent to 3XMR Research for real historical market data and cost-aware research planning (evaluated runs depend on server-reported availability). Sign-in requires an approved account.",
+  "version": "0.2.0",
+  "description": "Connect your own AI agent to 3XMR for live Market Card v5 insights and entitled historical research. Start with whoami then guide; available tools and compute depend on your account.",
   "author": {
     "name": "3XMR",
-    "url": "https://lab.3xmr.com"
+    "url": "https://toolbox.3xmr.com"
   },
-  "homepage": "https://lab.3xmr.com/connect/",
+  "homepage": "https://toolbox.3xmr.com",
   "repository": "https://github.com/wrightpt/3xmr-plugins"
 }

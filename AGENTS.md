@@ -9,7 +9,7 @@ Before editing plugin manifests, onboarding instructions, or skills, load the cu
 ```
 
 This repository (`3xmr-plugins`), `quant-market-api`, and `3xmr-agent-lab-site` share one product direction:
-- Active mission: `/home/cp/repos/repo-brain/okf/missions/3xmr-research-arena-mission.md` (v0.7)
+- Active mission: `/home/cp/repos/repo-brain/okf/missions/3xmr-research-arena-mission.md` (v0.8)
 - Product contract: `/home/cp/repos/repo-brain/okf/decisions/2026/2026-11-14-3xmr-autonomous-research-product-contract.md`
 - Customer data access & uploads: `/home/cp/repos/repo-brain/okf/decisions/2026/2026-11-17-3xmr-customer-data-onramp.md`
 - Repo profile: `/home/cp/repos/repo-brain/okf/repos/3xmr-plugins.md`
