@@ -2,13 +2,13 @@
   "name": "3xmr",
   "owner": {
     "name": "3XMR",
-    "url": "https://lab.3xmr.com"
+    "url": "https://toolbox.3xmr.com"
   },
   "plugins": [
     {
       "name": "3xmr",
       "source": "./plugins/3xmr",
-      "description": "Connect your agent to 3XMR Research for real historical market data and cost-aware research planning (approved account required)."
+      "description": "Connect your own AI agent to 3XMR for live Market Card v5 insights and entitled historical research. Start with whoami then guide; available tools and compute depend on your account."
     }
   ]
 }
