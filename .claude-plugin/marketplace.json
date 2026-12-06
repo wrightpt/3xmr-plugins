@@ -1,14 +1,15 @@
 {
   "name": "3xmr",
   "owner": {
-    "name": "3XMR",
+    "name": "Patrick Wright",
     "url": "https://toolbox.3xmr.com"
   },
   "plugins": [
     {
       "name": "3xmr",
       "source": "./plugins/3xmr",
-      "description": "Connect your own AI agent to 3XMR for live Market Card v5 insights and entitled historical research. Start with whoami then guide; available tools and compute depend on your account."
+      "description": "Connect your own AI agent to 3XMR for live Market Card v5 insights and entitled historical research. Start with whoami then guide; available tools and compute depend on your account.",
+      "version": "0.2.1"
     }
   ]
 }

@@ -1,0 +1,2 @@
+# Only the offline JSON Schema tests need a third-party dependency.
+jsonschema>=4.19,<5
