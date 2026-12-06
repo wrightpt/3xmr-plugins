@@ -55,6 +55,8 @@ own connection. No runner execution is advertised as enabled.
 
 The unified storefront advertises the following tiers; check your account for
 current quotas, entitlements, billing availability and enabled features.
+Researcher/Invited boundaries below describe deployed server behavior verified
+by source tests, not a completed customer subscription or paid-user acceptance.
 
 | Boundary | Free Live | Researcher / Invited |
 | --- | --- | --- |

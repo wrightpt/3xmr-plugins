@@ -124,5 +124,12 @@
       "view": "agent.hl_trader_fills_v1 without wallet"
     }
   ],
-  "evidenceScope": "Serving process HTTP + temporary Free identity with deployed handlers and real mounted reader. No customer consent, payment, native-host or populated-ranking acceptance."
+  "evidenceScope": "Serving process HTTP + temporary Free identity with deployed handlers and real mounted reader. No customer consent, payment, native-host or populated-ranking acceptance.",
+  "catalogEvidence": "15-tool catalog observed over HTTP in the serving process with an existing operator credential; self-serve hosted_mcp.tool_definitions and known_tool apply UNIFIED_LIVE_TOOLS to every principal, independently of tier. This is not a Free-only catalog.",
+  "sourceEvidence": {
+    "sourceSha": "acad5654106f00450e61fc0e175ac785a694d9db",
+    "scope": "Source tests, not paid customer acceptance",
+    "paidAndInvited": "tests/test_funnel_telemetry.py::test_paid_and_invited_keep_full_audits_and_setup_refusal passed within full make check (4254 passed, 121 skipped).",
+    "selectionClear": "market-card-v5.html selectContext toggles clearSelection, which emits ui/update-model-context with content=[]; 46 Node card tests passed. Host behavior remains conditional."
+  }
 }

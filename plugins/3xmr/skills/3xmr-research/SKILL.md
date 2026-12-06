@@ -38,8 +38,8 @@ the agent-context skill update.
   regime/setup verdicts and levels. Display the card only when the host
   supports MCP Apps. Otherwise explain the returned facts in text. The resource
   prefers inline display and advertises fullscreen. The tool advertises a thread
-  entrypoint; selection can update model context in supporting hosts. Selecting
-  the same item again clears that selection. Metadata alone does not prove a
+  entrypoint; selection can update model context in supporting hosts. Re-selecting
+  an item asks a supporting host to clear that selection. Metadata alone does not prove a
   particular host displayed the card or updated its conversation.
 - Carry forward event time, age, source, missingness, invalidation and any
   pause/unavailable state. A stale or incomplete book/flow observation is not
@@ -73,14 +73,15 @@ the agent-context skill update.
   for an actual public address before calling the audit. The website's optional
   wallet interpolation is local browser work; copying a prompt does not execute
   a tool. Sending it through the user's agent does share the supplied input with
-  the gateway. Do not save a wallet as a side effect or repeat its full value in summaries.
+  the gateway. Do not save a wallet as a side effect or repeat its full value
+  in summaries.
 - `paper_call_state` reads the signed-in account's active and recent paper
   calls. Preserve the call ID, entry/source clocks, horizon, lock, expiry,
   status and evidence. It cannot lock, resolve or change a call; those
   actions belong to the signed-in website. Local browser history is not
   proof of an account-backed call.
 
-## 4. Historical research and optional context discovery
+## 4. Bounded historical research
 
 1. Find permitted views with `research_catalog_search` using the user's
    words (`kind='dataset'` or `'view'`).
@@ -96,7 +97,8 @@ the agent-context skill update.
    wallet audit, or `market_snapshot` when no wallet was supplied. Do not expand
    identity, permissions or spend. A plan label does not grant source access.
 
-The public catalog has no arbitrary SQL or hosted execution tool. Use its
+The unified public catalog has no arbitrary SQL or hosted execution tool for
+any account tier. Use its
 structured reads and current schemas; never guess a hidden route or bypass
 a refusal.
 
@@ -110,7 +112,8 @@ availability is not established, label the result `PIT_UNVERIFIED`.
 
 - Free Live and Researcher are account tiers, not data grants. The storefront
   advertises Free Live with 40 live calls/day and Researcher at $19/month
-  with 400/day; current account quotas and checkout state come from the server. Obtain explicit consent before new spend or schedules.
+  with 400/day; current account quotas and checkout state come from the server.
+  Obtain explicit consent before new spend or schedules.
 - A drafted plan is not an experiment. Submit only when execution is enabled,
   the runner and submission tool are advertised, and the submission fits the
   user's authorized data/compute/time budget. Preserve every trial and failed
@@ -125,7 +128,7 @@ availability is not established, label the result `PIT_UNVERIFIED`.
   cost assumptions and falsifiers. No synthetic fallback on user-facing paths.
   `clickhouse_live = false` does not imply synthetic rows: report the actual
   source/unavailable reason and stop real-market conclusions without real data.
-- Keep research private. Sharing or any publication require
+- Keep research private. Sharing or any publication requires
   explicit opt-in and an available publication path. Do not upload or publish
   a user's research as a side effect. The separate `3xmr-swarm` remains unlisted.
 - Never collect customer AI-provider keys, include secrets in queries, expose

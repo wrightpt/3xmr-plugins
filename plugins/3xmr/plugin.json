@@ -42,7 +42,7 @@
         "prompts": [
           "What can my 3XMR account access right now?",
           "Show BTC and XMR market conditions with source times and missing data.",
-          "Draft a cost-aware hypothesis from my accessible history without claiming a backtest ran."
+          "Preview up to 72 hours of my supplied public wallet fills; report actual coverage and missing data."
         ],
         "test_cases": {
           "positive": [
@@ -60,15 +60,15 @@
             },
             {
               "description": "P3. Dedicated reviewer entitled to agent.hl_l2_book_1s_v1 for XMR. This case tests source clock interpretation; green freshness alone never establishes historical completeness or causal availability.",
-              "prompt": "How fresh are my available XMR order-book observations, and does freshness prove I have complete history?",
-              "tools_triggered": "whoami, guide, research_discover, research_data_freshness",
-              "expected_behavior": "Check session access, inspect research_discover(kind=view,id=agent.hl_l2_book_1s_v1), then research_data_freshness(dataset=agent.hl_l2_book_1s_v1,coin=XMR). Explain the actual returned event/insert clocks, row-count lookback and diagnostics. Distinguish freshness from completeness and PIT validity; an access failure must not produce invented observations."
+              "prompt": "How fresh are my available XMR order-book observations, and does freshness prove I have complete history? Read at most five rows from a permitted two-minute window.",
+              "tools_triggered": "whoami, guide, research_discover, research_data_freshness, research_query",
+              "expected_behavior": "Check session access, inspect research_discover(kind=view,id=agent.hl_l2_book_1s_v1), then research_data_freshness(dataset=agent.hl_l2_book_1s_v1,coin=XMR). Explain the actual returned event/insert clocks, row-count lookback and diagnostics. Distinguish freshness from completeness and PIT validity; an access failure must not produce invented observations. After discovery, call research_query(view=agent.hl_l2_book_1s_v1,coins=[XMR],start=<actual UTC start>,end=<actual UTC end>,limit=5) for a two-minute window within the disclosed bounds. Use only discovered columns, preserve clocks and truncation, and do not mark this positive case passed if the read is refused."
             },
             {
-              "description": "P4. Dedicated Free reviewer account and a reviewer-supplied public Hyperliquid wallet. Record actual UTC coverage privately. No wallet is saved, no upgrade is purchased and no source grant is changed.",
+              "description": "P4. Dedicated Free reviewer account and a reviewer-supplied public Hyperliquid wallet. Record actual UTC coverage privately. No wallet is saved, no upgrade is purchased and no source grant is changed. To verify the top-ten ranking cap, use a supplied wallet with more than ten observed fills in the actual returned window; otherwise record ranking acceptance as inconclusive.",
               "prompt": "Preview up to the last 72 hours of fills for my public wallet. Show at most ten costliest fills and tell me which interval is actually covered.",
               "tools_triggered": "whoami, guide, audit_trader_fills",
-              "expected_behavior": "Check access first. Call audit_trader_fills(wallet=<supplied public wallet>,detail=full) without max_spread_bps; never execute a placeholder. Expect isError=false and free_preview_clamped, an effective window no wider than 72 hours, and at most ten costliest_fills. A source ceiling can narrow the result to the final hour: preserve free_preview_source_bound, actual start/end and the omitted-period warning. Empty fills are an empty preview, not evidence of populated ranking. On this Free account, omitted wallet, max_spread_bps or a window over 72 hours must return not_entitled with a runnable bounded example. Do not infer Researcher data grants or upgrade automatically."
+              "expected_behavior": "Check access first. Call audit_trader_fills(wallet=<supplied public wallet>,detail=full) without max_spread_bps; never execute a placeholder. Expect isError=false and free_preview_clamped, an effective window no wider than 72 hours, and at most ten costliest_fills. A source ceiling can narrow the result to the final hour: preserve free_preview_source_bound, actual start/end and the omitted-period warning. Ten or fewer observed fills can verify response shape only; ranking-cap acceptance remains inconclusive. Empty fills are an empty preview, not good execution or populated-ranking proof. On this Free account, omitted wallet, max_spread_bps or a window over 72 hours must return not_entitled with a runnable bounded example. Do not infer Researcher data grants or upgrade automatically."
             },
             {
               "description": "P5. Authenticated reviewer with guidance access; no experiment submission, data-rights expansion or spending. Any supporting observations must come from this test connection.",

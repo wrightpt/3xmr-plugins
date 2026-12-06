@@ -94,13 +94,23 @@ class DirectoryBundleTests(unittest.TestCase):
             files = dict(self.files, **{"plugin.json": json.dumps(candidate).encode()})
             with self.assertRaisesRegex(ValueError, "directory summary"):
                 BUILDER.validate(files)
-        candidate = copy.deepcopy(self.plugin)
-        candidate["extensions"]["com.openai"]["interface"]["longDescription"] += " 0x" + "1" * 40
-        files = dict(self.files, **{"plugin.json": json.dumps(candidate).encode()})
-        with self.assertRaisesRegex(ValueError, "wallet-shaped content"):
-            BUILDER.validate(files)
+        for name, data in self.files.items():
+            if name.endswith(".png"):
+                continue
+            for prefix in ("0x", "0X"):
+                with self.subTest(file=name, prefix=prefix):
+                    wallet = prefix + "1" * 40
+                    if name.endswith(".json"):
+                        value = json.loads(data)
+                        value["wallet_canary"] = wallet
+                        payload = json.dumps(value).encode()
+                    else:
+                        payload = data + ("\n" + wallet).encode()
+                    files = dict(self.files, **{name: payload})
+                    with self.assertRaisesRegex(ValueError, "wallet-shaped content"):
+                        BUILDER.validate(files)
 
-    def test_review_cases_match_observed_live_catalog(self):
+    def test_review_cases_use_recorded_catalog(self):
         deployed = read_json(ROOT / "tests/fixtures/deployed-gateway-20261206.json")
         tools = set(deployed["toolNames"])
         self.assertEqual(len(tools), 15)
@@ -110,7 +120,9 @@ class DirectoryBundleTests(unittest.TestCase):
                 self.assertLessEqual({t.strip() for t in case["tools_triggered"].split(",")}, tools)
         self.assertEqual(deployed["threadUi"], {"entrypoints": [{"type": "thread"}]})
         self.assertEqual(deployed["resourceUi"]["preferredDisplayMode"], "inline")
-        self.assertTrue(all(c.get("window_seconds", 0) <= 72 * 3600 for c in deployed["freeAuditChecks"]))
+        successes = [c for c in deployed["freeAuditChecks"] if c.get("isError") is False]
+        self.assertEqual(len(successes), 2)
+        self.assertTrue(all(0 < c["window_seconds"] <= 72 * 3600 for c in successes))
         fallback = next(c for c in deployed["executedFallbacks"] if c["tool"] == "audit_trader_fills")
         self.assertEqual(fallback["effective_window_seconds"], 3600)
         self.assertTrue(fallback["source_bound_disclosed"])

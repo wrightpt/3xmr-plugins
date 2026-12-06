@@ -87,7 +87,7 @@ def validate(files):
         if not name.endswith(".png"):
             text = data.decode("utf-8")
             require(not re.search(r"qma_[A-Za-z0-9_-]{24,}|-----BEGIN .*PRIVATE KEY-----", text), f"credential-shaped content: {name}")
-            require(not re.search(r"0x[0-9a-fA-F]{40}", text), f"wallet-shaped content: {name}")
+            require(not re.search(r"0[xX][0-9a-fA-F]{40}", text), f"wallet-shaped content: {name}")
             require(not re.search(r"https?://(?:localhost|127\.0\.0\.1|10\.10\.)", text), f"private endpoint: {name}")
     return {"name": manifest["name"], "version": manifest["version"], "icons": icons, "subtitle_characters": len(interface["shortDescription"]), "positive_cases": 5, "negative_cases": 3}
 
