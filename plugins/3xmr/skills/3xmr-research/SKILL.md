@@ -36,7 +36,11 @@ the agent-context skill update.
   coin, then `regime_state` if advertised. The former supplies sourced market
   facts and the Market Card v5 resource; the latter supplies deterministic
   regime/setup verdicts and levels. Display the card only when the host
-  supports MCP Apps. Otherwise explain the returned facts in text.
+  supports MCP Apps. Otherwise explain the returned facts in text. The resource
+  prefers inline display and advertises fullscreen. The tool advertises a thread
+  entrypoint; selection can update model context in supporting hosts. Re-selecting
+  an item asks a supporting host to clear that selection. Metadata alone does not prove a
+  particular host displayed the card or updated its conversation.
 - Carry forward event time, age, source, missingness, invalidation and any
   pause/unavailable state. A stale or incomplete book/flow observation is not
   a fresh positive setup. Do not replace missing observations with estimates.
@@ -55,13 +59,29 @@ the agent-context skill update.
   an actual supplied account; never invent an address. Respect returned
   bounds, source ages, fallback provenance and missing-book abstentions.
   It does not read private balances or positions or place trades.
+- For Free callers, require an explicit public wallet, omit `max_spread_bps`,
+  and request at most 72 hours. The default preview is bounded to 72 hours and
+  returns at most ten `costliest_fills`, with `free_preview_clamped`.
+  A source ceiling may retry only the final hour; preserve the actual window,
+  `free_preview_source_bound`, truncation and the omitted-period warning in
+  both the summary and any comparison. Empty fills do not prove good execution.
+- Omitting a wallet, using `max_spread_bps` or requesting more than 72 hours on
+  Free returns `not_entitled`. Researcher/Invited can use saved wallets and
+  spread-cutoff evaluation within the tool's published source bounds; a missing
+  saved wallet requires account setup. Never purchase an upgrade automatically.
+- `0x...` in a starter is a placeholder, never a runnable wallet. Ask the user
+  for an actual public address before calling the audit. The website's optional
+  wallet interpolation is local browser work; copying a prompt does not execute
+  a tool. Sending it through the user's agent does share the supplied input with
+  the gateway. Do not save a wallet as a side effect or repeat its full value
+  in summaries.
 - `paper_call_state` reads the signed-in account's active and recent paper
   calls. Preserve the call ID, entry/source clocks, horizon, lock, expiry,
   status and evidence. It cannot lock, resolve or change a call; those
   actions belong to the signed-in website. Local browser history is not
   proof of an account-backed call.
 
-## 4. Historical research and optional context discovery
+## 4. Bounded historical research
 
 1. Find permitted views with `research_catalog_search` using the user's
    words (`kind='dataset'` or `'view'`).
@@ -70,15 +90,17 @@ the agent-context skill update.
 3. Check `research_data_freshness`, then use bounded `research_query` reads.
    Freshness is not historical completeness. A capped or truncated response
    is not a complete population; disclose local calculations and their scope.
+4. On `not_entitled`, explain the refused view and use a returned `error.example`
+   only when it fits the user's request and its source grants are available on
+   this same connection. Funding can use a 24-hour `metric_timeseries`; book,
+   BBO and flow examples use two hours. A fills-view example uses a supplied
+   wallet audit, or `market_snapshot` when no wallet was supplied. Do not expand
+   identity, permissions or spend. A plan label does not grant source access.
 
-The optional `research_sql` / `agent.root` route from the agent-context skill
-is **not part of the default public tool set**. Consider it only if the same
-authenticated connection explicitly advertises `research_sql` and confirms
-entitlement to `agent.root` and the `agent.*` context views. Otherwise use the
-structured discovery path above. When enabled, follow the server's current
-guarded read-only schema and bounded examples; never bypass refusals, use
-arbitrary SQL, request raw/internal schemas, or assume a remembered column,
-join recipe or syntax is still valid.
+The unified public catalog has no arbitrary SQL or hosted execution tool for
+any account tier. Use its
+structured reads and current schemas; never guess a hidden route or bypass
+a refusal.
 
 For all paths, distinguish venue event time, collector receipt time and
 warehouse write time. A receipt-second bucket is not venue time. Align
@@ -90,8 +112,8 @@ availability is not established, label the result `PIT_UNVERIFIED`.
 
 - Free Live and Researcher are account tiers, not data grants. The storefront
   advertises Free Live with 40 live calls/day and Researcher at $19/month
-  with 400/day; current account quotas, enabled watches and checkout state
-  come from the server. Obtain explicit consent before new spend or schedules.
+  with 400/day; current account quotas and checkout state come from the server.
+  Obtain explicit consent before new spend or schedules.
 - A drafted plan is not an experiment. Submit only when execution is enabled,
   the runner and submission tool are advertised, and the submission fits the
   user's authorized data/compute/time budget. Preserve every trial and failed
@@ -106,7 +128,7 @@ availability is not established, label the result `PIT_UNVERIFIED`.
   cost assumptions and falsifiers. No synthetic fallback on user-facing paths.
   `clickhouse_live = false` does not imply synthetic rows: report the actual
   source/unavailable reason and stop real-market conclusions without real data.
-- Keep research private. Sharing and Open Quant Lab publication require
+- Keep research private. Sharing or any publication requires
   explicit opt-in and an available publication path. Do not upload or publish
   a user's research as a side effect. The separate `3xmr-swarm` remains unlisted.
 - Never collect customer AI-provider keys, include secrets in queries, expose

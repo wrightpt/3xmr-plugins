@@ -10,7 +10,7 @@ not create a duplicate or replace a release already under review.
 Build a local preparation ZIP with Python 3.9 or newer:
 
 ```sh
-python3 scripts/build-directory-package.py --output /absolute/output/3xmr-0.2.1.zip
+python3 scripts/build-directory-package.py --output /absolute/output/3xmr-0.2.2.zip
 ```
 
 The output must not exist. The builder includes only the seven named plugin
@@ -29,7 +29,7 @@ particular directory organization is verified.
 ## Official MCP Registry manifest
 
 The tracked root `server.json` describes the remote server as
-`com.3xmr/research`, version `0.2.1`. Its production transport and endpoint come
+`com.3xmr/research`, version `0.2.2`. Its production transport and endpoint come
 from `plugins/3xmr/mcp.json`; its version, display title, repository URL and
 website come from `plugins/3xmr/plugin.json`. The short registry description
 summarizes the same live and entitled historical capabilities. Both registry
@@ -53,7 +53,7 @@ python3 -B -m unittest discover -s tests -p 'test_directory_bundle.py' -v
 The tests use the unmodified, pinned
 [2025-12-11 registry schema](https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json)
 stored under `tests/schemas/`, so validation needs no network. They check
-`0.2.1` parity across both clients, both marketplaces and the registry, schema
+`0.2.2` parity across both clients, both marketplaces and the registry, schema
 and character limits, deterministic ZIP bytes, exclusive output creation,
 source containment, and rejection of inconsistent discovery metadata.
 
@@ -65,24 +65,24 @@ catalog advertised fifteen read-only tools with boolean annotations. These
 observations establish public discovery and preview behavior, not successful
 authenticated invocation for a new account or host.
 
-- `https://toolbox.3xmr.com/privacy` and `/terms` returned old Holdout Lab draft
-  pages containing `{ENTITY_NAME}` and `{CONTACT_EMAIL}` placeholders. The
-  existing privacy URL is retained as a declared URL, **not validated policy
-  coverage**. A terms URL is deliberately absent until an applicable published
-  page is verified. Do not replace either with an older historical-only policy
-  while describing this live release.
-- `https://lab.3xmr.com/support/` is public and provides a GitHub support path.
-  Its account/release wording still describes the older historical product.
-- The installed live connection refused `whoami` with `UNAUTHORIZED` and
+- This version links to `https://lab.3xmr.com/privacy/` and `/terms/`. Its merge
+  follows the aligned site's live publication and verification; those pages
+  describe the bounded Free preview, billing attribution and current membership
+  boundaries. The old toolbox policy endpoints are not used as this package's
+  policy coverage.
+- `https://lab.3xmr.com/support/` provides the public support path. An account's
+  enabled providers, rights and quotas still come from the gateway.
+- The earlier 0.2.1 preparation connection refused `whoami` with `UNAUTHORIZED` and
   requested reauthentication. The documented dedicated reviewer password-login
   route returned HTTP 400 before a password could be submitted. No reviewer
   access, OAuth completion or authenticated positive-case pass is claimed.
 - `awc-024n` tracks the unresolved policy pages and reviewer sign-in above.
   `awc-fjr2` tracks overlapping BTC level values in the captured public desktop
   preview. The screenshot preserves that defect; it is not desktop acceptance.
-  Both findings remain deferred and unassigned. Their status is recorded in
+  The earlier receipt records both findings as deferred and unassigned in
   `/home/cp/shared/3xmr-directory-bundle-20261206/review/readiness.json`; this
-  source/package change does not resolve either finding.
+  source/package change does not close either finding. Policy alignment alone
+  does not resolve the dedicated reviewer sign-in requirement.
 - Five positive and three negative cases are **drafted** in the portable
   manifest. Their execution status belongs in preparation evidence, not invented
   manifest result fields. Safe static boundary checks are not portal test runs.
@@ -93,6 +93,27 @@ authenticated invocation for a new account or host.
   portal-specific domain verification, scans and developer attestations remain to be established
   against the intended saved version. Unknown declarations are omitted; no
   empty country list is used to imply worldwide availability.
+
+## Deployed funnel alignment (December 6, 2026)
+
+The release fixture `tests/fixtures/deployed-gateway-20261206.json` records the
+QMA commit/image and fifteen-tool metadata observed after GitOps #428. Serving
+HTTP and persistent logs passed; a temporary Free identity using deployed MCP
+handlers and real mounted readers passed the preview/gate/fallback checks.
+The wallet-only source-bound example actually returned the final hour and
+identified the omitted period. It returned zero fills, so populated ranking,
+new-customer consent, native-host rendering and payment acceptance are not
+established by those checks.
+
+The portable and Claude directory summary is exactly 136 characters:
+
+> Read live markets, preview up to 72h of public fills, and compare BTC with Kalshi. Free or Researcher; read-only with no wallet signing.
+
+The MCP Registry description remains separately bounded to 100 characters.
+The three default prompts are text entry points to the shared skill and contain
+no fabricated wallet. The site's browser-only interpolation and zero requests
+on wallet paste are verified separately; an AI client's handling of pasted
+conversation text remains subject to that client's behavior and privacy terms.
 
 ## Capture and evidence
 

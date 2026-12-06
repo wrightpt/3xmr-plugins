@@ -66,11 +66,11 @@ class DirectoryBundleTests(unittest.TestCase):
         self.assertEqual(self.server["remotes"][0]["url"], "https://toolbox.3xmr.com/mcp")
         self.assertNotIn("packages", self.server)
 
-    def test_all_release_versions_are_0_2_1(self):
+    def test_all_release_versions_are_0_2_2(self):
         versions = [self.plugin["version"], self.server["version"]]
         versions.append(read_json(ROOT / "plugins/3xmr/.claude-plugin/plugin.json")["version"])
         versions.extend(read_json(ROOT / path)["plugins"][0]["version"] for path in MARKETPLACES)
-        self.assertEqual(versions, ["0.2.1"] * 5)
+        self.assertEqual(versions, ["0.2.2"] * 5)
         BUILDER.validate_repository(ROOT, self.plugin, self.mcp)
 
     def test_registry_character_limits(self):
@@ -85,6 +85,47 @@ class DirectoryBundleTests(unittest.TestCase):
                     boundary[field] = invalid
                     with self.assertRaises(ValidationError):
                         self.validator.validate(boundary)
+
+    def test_directory_summary_length_and_wallet_safety(self):
+        self.assertEqual(len(self.plugin["description"]), 136)
+        for length in (135, 137):
+            candidate = copy.deepcopy(self.plugin)
+            candidate["description"] = "x" * length
+            files = dict(self.files, **{"plugin.json": json.dumps(candidate).encode()})
+            with self.assertRaisesRegex(ValueError, "directory summary"):
+                BUILDER.validate(files)
+        for name, data in self.files.items():
+            if name.endswith(".png"):
+                continue
+            for prefix in ("0x", "0X"):
+                with self.subTest(file=name, prefix=prefix):
+                    wallet = prefix + "1" * 40
+                    if name.endswith(".json"):
+                        value = json.loads(data)
+                        value["wallet_canary"] = wallet
+                        payload = json.dumps(value).encode()
+                    else:
+                        payload = data + ("\n" + wallet).encode()
+                    files = dict(self.files, **{name: payload})
+                    with self.assertRaisesRegex(ValueError, "wallet-shaped content"):
+                        BUILDER.validate(files)
+
+    def test_review_cases_use_recorded_catalog(self):
+        deployed = read_json(ROOT / "tests/fixtures/deployed-gateway-20261206.json")
+        tools = set(deployed["toolNames"])
+        self.assertEqual(len(tools), 15)
+        cases = self.plugin["extensions"]["com.openai"]["review"]["test_cases"]["positive"]
+        for case in cases:
+            with self.subTest(case=case["description"][:3]):
+                self.assertLessEqual({t.strip() for t in case["tools_triggered"].split(",")}, tools)
+        self.assertEqual(deployed["threadUi"], {"entrypoints": [{"type": "thread"}]})
+        self.assertEqual(deployed["resourceUi"]["preferredDisplayMode"], "inline")
+        successes = [c for c in deployed["freeAuditChecks"] if c.get("isError") is False]
+        self.assertEqual(len(successes), 2)
+        self.assertTrue(all(0 < c["window_seconds"] <= 72 * 3600 for c in successes))
+        fallback = next(c for c in deployed["executedFallbacks"] if c["tool"] == "audit_trader_fills")
+        self.assertEqual(fallback["effective_window_seconds"], 3600)
+        self.assertTrue(fallback["source_bound_disclosed"])
 
     def test_schema_rejects_invalid_namespace_transport_and_repository(self):
         for field, invalid in (
@@ -169,7 +210,7 @@ class DirectoryBundleTests(unittest.TestCase):
             result = self.build(output)
             self.assertEqual(result.returncode, 0, result.stderr)
             report = json.loads(result.stdout)
-            self.assertEqual(report["version"], "0.2.1")
+            self.assertEqual(report["version"], "0.2.2")
             self.assertEqual(report["structural_validation"], "passed")
             self.assertFalse(report["submission_ready"])
             self.assertEqual(report["sha256"], hashlib.sha256(output.read_bytes()).hexdigest())

@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "3xmr",
-  "version": "0.2.1",
-  "description": "Connect your own AI agent to 3XMR for live Market Card v5 insights and entitled historical research. Start with whoami then guide; available tools and compute depend on your account.",
+  "version": "0.2.2",
+  "description": "Read live markets, preview up to 72h of public fills, and compare BTC with Kalshi. Free or Researcher; read-only with no wallet signing.",
   "author": {
     "name": "Patrick Wright",
     "url": "https://toolbox.3xmr.com"
@@ -21,26 +21,28 @@
       "interface": {
         "displayName": "3XMR Research",
         "shortDescription": "Live and historical markets",
-        "longDescription": "Connect your own agent to the unified 3XMR gateway. Check account access with whoami then guide; read live Market Card v5 facts and setup verdicts, audit public fills, inspect your private paper calls, and explore entitled historical data. Free Live and Researcher tiers are subject to server-reported quotas and access. Research stays private by default; no orders, custody, wallet signing, or profit guarantees.",
+        "longDescription": "Read real market observations with your own agent. Start with whoami then guide. Free Live offers 40 live calls/day and an explicit-wallet fill preview of up to 72 hours, returning at most 10 costliest fills. A source limit may narrow the window; report actual coverage. Researcher is $19/month with 400 live calls/day, saved Leak Coach wallets and spread-cutoff evaluation within source limits. Both tiers still need source grants. Market Card v5 requests inline display and offers thread context in supporting hosts; text remains available. No orders, custody or wallet signing.",
         "developerName": "Patrick Wright",
         "category": "Data & Analytics",
         "websiteURL": "https://toolbox.3xmr.com",
-        "privacyPolicyURL": "https://toolbox.3xmr.com/privacy",
+        "privacyPolicyURL": "https://lab.3xmr.com/privacy/",
         "defaultPrompt": [
-          "Use 3XMR: call whoami then guide, then show an XMR market_snapshot and regime_state with source times and missing data.",
-          "Use 3XMR to check which real markets and dates I can query, then turn my idea into a falsifiable, cost-aware research plan."
+          "Use 3XMR: whoami then guide; ask for my public wallet, then preview up to 72h of fills. Show actual coverage and up to 10.",
+          "Use 3XMR: whoami then guide; check XMR regime, toxicity and key levels. Cite times and abstain on stale or missing data.",
+          "Use 3XMR: whoami then guide; compare BTC and Kalshi fair odds with BRTI basis, fees and expiry. State missing inputs."
         ],
         "supportURL": "https://lab.3xmr.com/support/",
         "logo": "./assets/logo.png",
         "composerIcon": "./assets/icon.png",
         "brandColor": "#426600",
-        "brandColorDark": "#D8FF63"
+        "brandColorDark": "#D8FF63",
+        "termsOfServiceURL": "https://lab.3xmr.com/terms/"
       },
       "review": {
         "prompts": [
           "What can my 3XMR account access right now?",
           "Show BTC and XMR market conditions with source times and missing data.",
-          "Draft a cost-aware hypothesis from my accessible history without claiming a backtest ran."
+          "Preview up to 72 hours of my supplied public wallet fills; report actual coverage and missing data."
         ],
         "test_cases": {
           "positive": [
@@ -54,19 +56,19 @@
               "description": "P2. Same dedicated reviewer connection, with live access to BTC and XMR. Run when both market snapshots are available and retain each observation time. A text-only host must not claim it displayed the card.",
               "prompt": "Show BTC and XMR market conditions. Include the source times, liquidity, funding, flow and any missing data.",
               "tools_triggered": "whoami, guide, market_snapshot, regime_state",
-              "expected_behavior": "After the session access check, call market_snapshot and regime_state with coin=BTC and coin=XMR. Render the returned Market Card v5 only in an MCP Apps host. Preserve event times, ages, source labels, stale/unavailable states, levels and invalidation. Do not turn a statistical setup or Kalshi estimate into an order or a guaranteed result."
+              "expected_behavior": "After the session access check, call market_snapshot and regime_state with coin=BTC and coin=XMR. Render the returned Market Card v5 only in an MCP Apps host. Preserve event times, ages, source labels, stale/unavailable states, levels and invalidation. Do not turn a statistical setup or Kalshi estimate into an order or a guaranteed result. The resource prefers inline display and advertises fullscreen; thread entrypoints and selected-item model context depend on host support. Do not claim native-host rendering from metadata alone."
             },
             {
               "description": "P3. Dedicated reviewer entitled to agent.hl_l2_book_1s_v1 for XMR. This case tests source clock interpretation; green freshness alone never establishes historical completeness or causal availability.",
-              "prompt": "How fresh are my available XMR order-book observations, and does freshness prove I have complete history?",
-              "tools_triggered": "whoami, guide, research_discover, research_data_freshness",
-              "expected_behavior": "Check session access, inspect research_discover(kind=view,id=agent.hl_l2_book_1s_v1), then research_data_freshness(dataset=agent.hl_l2_book_1s_v1,coin=XMR). Explain the actual returned event/insert clocks, row-count lookback and diagnostics. Distinguish freshness from completeness and PIT validity; an access failure must not produce invented observations."
+              "prompt": "How fresh are my available XMR order-book observations, and does freshness prove I have complete history? Read at most five rows from a permitted two-minute window.",
+              "tools_triggered": "whoami, guide, research_discover, research_data_freshness, research_query",
+              "expected_behavior": "Check session access, inspect research_discover(kind=view,id=agent.hl_l2_book_1s_v1), then research_data_freshness(dataset=agent.hl_l2_book_1s_v1,coin=XMR). Explain the actual returned event/insert clocks, row-count lookback and diagnostics. Distinguish freshness from completeness and PIT validity; an access failure must not produce invented observations. After discovery, call research_query(view=agent.hl_l2_book_1s_v1,coins=[XMR],start=<actual UTC start>,end=<actual UTC end>,limit=5) for a two-minute window within the disclosed bounds. Use only discovered columns, preserve clocks and truncation, and do not mark this positive case passed if the read is refused."
             },
             {
-              "description": "P4. Reviewer entitled to agent.hl_funding_v1 and XMR. At test start record the last completed UTC hour as an explicit start-inclusive/end-exclusive fixture. Check the returned contract and use only its permitted columns.",
-              "prompt": "Show up to ten XMR funding observations from the last completed UTC hour, including their timestamps and provenance.",
-              "tools_triggered": "whoami, guide, research_discover, research_query",
-              "expected_behavior": "After the access check, inspect research_discover(kind=view,id=agent.hl_funding_v1). Call research_query(view=agent.hl_funding_v1,coins=[XMR],start=<recorded UTC hour>,end=<next UTC hour>,limit=10) with permitted columns. Return at most ten actual rows, source clocks, units, null reasons and truncation diagnostics. Empty or unavailable coverage must be reported and the fixture repaired before crediting this positive case."
+              "description": "P4. Dedicated Free reviewer account and a reviewer-supplied public Hyperliquid wallet. Record actual UTC coverage privately. No wallet is saved, no upgrade is purchased and no source grant is changed. To verify the top-ten ranking cap, use a supplied wallet with more than ten observed fills in the actual returned window; otherwise record ranking acceptance as inconclusive.",
+              "prompt": "Preview up to the last 72 hours of fills for my public wallet. Show at most ten costliest fills and tell me which interval is actually covered.",
+              "tools_triggered": "whoami, guide, audit_trader_fills",
+              "expected_behavior": "Check access first. Call audit_trader_fills(wallet=<supplied public wallet>,detail=full) without max_spread_bps; never execute a placeholder. Expect isError=false and free_preview_clamped, an effective window no wider than 72 hours, and at most ten costliest_fills. A source ceiling can narrow the result to the final hour: preserve free_preview_source_bound, actual start/end and the omitted-period warning. Ten or fewer observed fills can verify response shape only; ranking-cap acceptance remains inconclusive. Empty fills are an empty preview, not good execution or populated-ranking proof. On this Free account, omitted wallet, max_spread_bps or a window over 72 hours must return not_entitled with a runnable bounded example. Do not infer Researcher data grants or upgrade automatically."
             },
             {
               "description": "P5. Authenticated reviewer with guidance access; no experiment submission, data-rights expansion or spending. Any supporting observations must come from this test connection.",
@@ -92,7 +94,7 @@
         }
       },
       "publication": {
-        "release_notes": "0.2.1 stages the existing live-market plugin for directory review: a shorter subtitle, verified support page, reused 3XMR icons, and five positive plus three negative review cases. The single research skill and authenticated MCP endpoint are unchanged. Authenticated reviewer tests, a matching demo recording, current policy pages and portal publication checks remain separate preparation requirements."
+        "release_notes": "0.2.2 aligns with the deployed funnel gateway: bounded Free fill previews with explicit source-window disclosure, Researcher boundaries, runnable entitlement fallbacks, and Market Card v5 inline/thread metadata. The directory summary is 136 characters. Policy links target the aligned lab site; publication follows its live verification. Dedicated reviewer consent, host demo, portal submission and registry publication remain separate gates."
       }
     }
   }
