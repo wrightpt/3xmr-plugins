@@ -21,6 +21,7 @@ FILES = (
     "plugin.json", "mcp.json", ".claude-plugin/plugin.json", ".mcp.json",
     "skills/3xmr-research/SKILL.md", "assets/logo.png", "assets/icon.png",
 )
+REGISTRY_SCHEMA = "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"
 
 
 def require(condition, message):
@@ -89,6 +90,35 @@ def validate(files):
     return {"name": manifest["name"], "version": manifest["version"], "icons": icons, "subtitle_characters": len(interface["shortDescription"]), "positive_cases": 5, "negative_cases": 3}
 
 
+def validate_repository(root, manifest, mcp):
+    """Check discovery metadata against the plugin that will be packaged."""
+    codex = load_json(root / ".agents/plugins/marketplace.json")
+    claude = load_json(root / ".claude-plugin/marketplace.json")
+    interface = manifest["extensions"]["com.openai"]["interface"]
+    require(len(codex["plugins"]) == len(claude["plugins"]) == 1, "unexpected listed plugin")
+    for marketplace in (codex, claude):
+        entry = marketplace["plugins"][0]
+        require(entry["name"] == manifest["name"], "marketplace plugin name")
+        require(entry["version"] == manifest["version"], "marketplace plugin version")
+    require(codex["plugins"][0]["source"] == {"source": "local", "path": "./plugins/3xmr"}, "Codex marketplace source")
+    require(claude["plugins"][0]["source"] == "./plugins/3xmr", "Claude marketplace source")
+    require(codex["interface"]["displayName"] == interface["displayName"], "marketplace display name")
+    require(codex["plugins"][0]["category"] == interface["category"], "marketplace category")
+    require(claude["owner"] == manifest["author"] and claude["plugins"][0]["description"] == manifest["description"], "Claude marketplace metadata")
+    server = load_json(root / "server.json")
+    require(server["$schema"] == REGISTRY_SCHEMA, "registry schema")
+    require(server["name"] == "com.3xmr/research", "registry namespace")
+    require(server["version"] == manifest["version"], "registry version")
+    for field in ("title", "description"):
+        value = server[field]
+        require(isinstance(value, str) and value.strip() and len(value) <= 100, f"registry length: {field}")
+    require(server["title"] == interface["displayName"], "registry title")
+    require(server["repository"] == {"url": manifest["repository"], "source": "github"}, "registry repository")
+    require(server["websiteUrl"] == manifest["homepage"], "registry website")
+    require(server["remotes"] == [mcp["mcpServers"][manifest["name"]]], "registry remote")
+    require(not server.get("packages"), "registry is remote-only")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
@@ -103,13 +133,7 @@ def main():
         files[name] = file.read_bytes()
     result = validate(files)
     manifest = json.loads(files["plugin.json"])
-    codex = load_json(ROOT / ".agents/plugins/marketplace.json")
-    claude = load_json(ROOT / ".claude-plugin/marketplace.json")
-    interface = manifest["extensions"]["com.openai"]["interface"]
-    require(codex["interface"]["displayName"] == interface["displayName"], "marketplace display name")
-    require(codex["plugins"][0]["category"] == interface["category"], "marketplace category")
-    require(claude["owner"] == manifest["author"] and claude["plugins"][0]["description"] == manifest["description"], "Claude marketplace metadata")
-    require(len(codex["plugins"]) == len(claude["plugins"]) == 1, "unexpected listed plugin")
+    validate_repository(ROOT, manifest, json.loads(files["mcp.json"]))
     output.parent.mkdir(parents=True, exist_ok=True)
     # Exclusive creation protects prior packages. Stable timestamps/order make
     # the identical reviewed bytes produce the identical archive.
