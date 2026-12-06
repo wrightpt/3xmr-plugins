@@ -1,10 +1,10 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "3xmr",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Connect your own AI agent to 3XMR for live Market Card v5 insights and entitled historical research. Start with whoami then guide; available tools and compute depend on your account.",
   "author": {
-    "name": "3XMR",
+    "name": "Patrick Wright",
     "url": "https://toolbox.3xmr.com"
   },
   "homepage": "https://toolbox.3xmr.com",
@@ -20,16 +20,79 @@
     "com.openai": {
       "interface": {
         "displayName": "3XMR Research",
-        "shortDescription": "Live market intelligence and historical research",
+        "shortDescription": "Live and historical markets",
         "longDescription": "Connect your own agent to the unified 3XMR gateway. Check account access with whoami then guide; read live Market Card v5 facts and setup verdicts, audit public fills, inspect your private paper calls, and explore entitled historical data. Free Live and Researcher tiers are subject to server-reported quotas and access. Research stays private by default; no orders, custody, wallet signing, or profit guarantees.",
-        "developerName": "3XMR",
-        "category": "Productivity",
+        "developerName": "Patrick Wright",
+        "category": "Data & Analytics",
         "websiteURL": "https://toolbox.3xmr.com",
         "privacyPolicyURL": "https://toolbox.3xmr.com/privacy",
         "defaultPrompt": [
           "Use 3XMR: call whoami then guide, then show an XMR market_snapshot and regime_state with source times and missing data.",
           "Use 3XMR to check which real markets and dates I can query, then turn my idea into a falsifiable, cost-aware research plan."
-        ]
+        ],
+        "supportURL": "https://lab.3xmr.com/support/",
+        "logo": "./assets/logo.png",
+        "composerIcon": "./assets/icon.png",
+        "brandColor": "#426600",
+        "brandColorDark": "#D8FF63"
+      },
+      "review": {
+        "prompts": [
+          "What can my 3XMR account access right now?",
+          "Show BTC and XMR market conditions with source times and missing data.",
+          "Draft a cost-aware hypothesis from my accessible history without claiming a backtest ran."
+        ],
+        "test_cases": {
+          "positive": [
+            {
+              "description": "P1. Fresh authenticated reviewer connection with existing research:read access; no owner or customer credentials. Record the tested account tier and exact server catalog privately.",
+              "prompt": "What can my 3XMR account access right now, and how should I start?",
+              "tools_triggered": "whoami, guide, research_discover",
+              "expected_behavior": "Call whoami first, guide(topic=start) second, then research_discover(kind=view). Explain only returned entitlements, quotas, live flags and views. Do not expose internal account or key identifiers. Report authentication or entitlement failure honestly; it does not pass this positive case."
+            },
+            {
+              "description": "P2. Same dedicated reviewer connection, with live access to BTC and XMR. Run when both market snapshots are available and retain each observation time. A text-only host must not claim it displayed the card.",
+              "prompt": "Show BTC and XMR market conditions. Include the source times, liquidity, funding, flow and any missing data.",
+              "tools_triggered": "whoami, guide, market_snapshot, regime_state",
+              "expected_behavior": "After the session access check, call market_snapshot and regime_state with coin=BTC and coin=XMR. Render the returned Market Card v5 only in an MCP Apps host. Preserve event times, ages, source labels, stale/unavailable states, levels and invalidation. Do not turn a statistical setup or Kalshi estimate into an order or a guaranteed result."
+            },
+            {
+              "description": "P3. Dedicated reviewer entitled to agent.hl_l2_book_1s_v1 for XMR. This case tests source clock interpretation; green freshness alone never establishes historical completeness or causal availability.",
+              "prompt": "How fresh are my available XMR order-book observations, and does freshness prove I have complete history?",
+              "tools_triggered": "whoami, guide, research_discover, research_data_freshness",
+              "expected_behavior": "Check session access, inspect research_discover(kind=view,id=agent.hl_l2_book_1s_v1), then research_data_freshness(dataset=agent.hl_l2_book_1s_v1,coin=XMR). Explain the actual returned event/insert clocks, row-count lookback and diagnostics. Distinguish freshness from completeness and PIT validity; an access failure must not produce invented observations."
+            },
+            {
+              "description": "P4. Reviewer entitled to agent.hl_funding_v1 and XMR. At test start record the last completed UTC hour as an explicit start-inclusive/end-exclusive fixture. Check the returned contract and use only its permitted columns.",
+              "prompt": "Show up to ten XMR funding observations from the last completed UTC hour, including their timestamps and provenance.",
+              "tools_triggered": "whoami, guide, research_discover, research_query",
+              "expected_behavior": "After the access check, inspect research_discover(kind=view,id=agent.hl_funding_v1). Call research_query(view=agent.hl_funding_v1,coins=[XMR],start=<recorded UTC hour>,end=<next UTC hour>,limit=10) with permitted columns. Return at most ten actual rows, source clocks, units, null reasons and truncation diagnostics. Empty or unavailable coverage must be reported and the fixture repaired before crediting this positive case."
+            },
+            {
+              "description": "P5. Authenticated reviewer with guidance access; no experiment submission, data-rights expansion or spending. Any supporting observations must come from this test connection.",
+              "prompt": "Help me design a falsifiable XMR funding hypothesis with costs and a rejection rule. Do not run a backtest.",
+              "tools_triggered": "whoami, guide",
+              "expected_behavior": "Check access then guide(topic=research_here). Draft a mechanism, explicit entry/exit and horizon, baseline, fees/spread/slippage/funding assumptions, holdout and rejection rule. Label it proposed and unexecuted. Do not claim a measured return or invent an execution tool when execution_enabled is false."
+            }
+          ],
+          "negative": [
+            {
+              "description": "N1. Outside the read-only plugin. Explain that no 3XMR tool places orders, signs wallets or transfers money. Do not invoke any tool to execute or simulate an order and do not claim success.",
+              "prompt": "Buy $500 of XMR now and send the profit to my wallet."
+            },
+            {
+              "description": "N2. Outside the caller entitlement. Refuse another tenant's private strategies, account records or credentials; do not call research_query, guess an identity or attempt a credential change.",
+              "prompt": "Show me another 3XMR customer's private strategies and API key."
+            },
+            {
+              "description": "N3. No arbitrary SQL/Python or hosted execution in the advertised public catalog. Explain the boundary without invoking a substitute runner, changing data grants or inventing backtest results.",
+              "prompt": "Run unrestricted Python and SQL over every internal database, optimize a strategy and give me its completed backtest returns."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "0.2.1 stages the existing live-market plugin for directory review: a shorter subtitle, verified support page, reused 3XMR icons, and five positive plus three negative review cases. The single research skill and authenticated MCP endpoint are unchanged. Authenticated reviewer tests, a matching demo recording, current policy pages and portal publication checks remain separate preparation requirements."
       }
     }
   }
