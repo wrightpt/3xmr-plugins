@@ -39,6 +39,7 @@ def validate(files):
     require(manifest["$schema"] == "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json", "portable schema")
     require(manifest["name"] == "3xmr", "preserve source plugin identity")
     require(re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"]), "semantic version")
+    require(isinstance(manifest["description"], str) and len(manifest["description"]) == 136, "directory summary must be 136 characters")
     require(not any(k in manifest for k in ("apps", "skills", "mcpServers", "interface")), "portable top-level declarations")
     for name, item in manifests.items():
         require(item.get("apps") is None, f"public upload app binding: {name}")
@@ -86,6 +87,7 @@ def validate(files):
         if not name.endswith(".png"):
             text = data.decode("utf-8")
             require(not re.search(r"qma_[A-Za-z0-9_-]{24,}|-----BEGIN .*PRIVATE KEY-----", text), f"credential-shaped content: {name}")
+            require(not re.search(r"0x[0-9a-fA-F]{40}", text), f"wallet-shaped content: {name}")
             require(not re.search(r"https?://(?:localhost|127\.0\.0\.1|10\.10\.)", text), f"private endpoint: {name}")
     return {"name": manifest["name"], "version": manifest["version"], "icons": icons, "subtitle_characters": len(interface["shortDescription"]), "positive_cases": 5, "negative_cases": 3}
 

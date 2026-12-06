@@ -29,7 +29,9 @@ Keep it in your client's credential store; this repository contains no keys.
 - **Market Card v5:** `market_snapshot` supplies live market facts and, in
   hosts supporting MCP Apps, the card. `regime_state` supplies deterministic
   setup verdicts, levels and missing-data checks. Text-only hosts can explain
-  those same returned facts without claiming to have displayed a card.
+  those same returned facts without claiming to have displayed a card. Inline
+  display is preferred; thread/fullscreen and selected-item context depend on
+  host support, and metadata does not establish native-host acceptance.
 - **Fill forensics:** `audit_trader_fills` compares a supplied public account's
   fills with the historical book and costs. It does not read private balances
   or positions or place orders. Entitlements and coverage still apply.
@@ -41,7 +43,7 @@ Keep it in your client's credential store; this repository contains no keys.
   instrument, UTC window, event/receipt clocks, units, missingness and costs.
 
 The [public server catalog](https://toolbox.3xmr.com/agent.json) advertised these
-15 tools on 2026-12-05: `whoami`, `guide`, `research_catalog_search`,
+15 tools on 2026-12-06: `whoami`, `guide`, `research_catalog_search`,
 `research_discover`, `research_query`, `research_data_freshness`,
 `audit_trader_fills`, `market_snapshot`, `metric_timeseries`, `liquidity_state`,
 `flow_state`, `derivatives_state`, `data_coverage`, `regime_state`, and
@@ -54,18 +56,42 @@ own connection. No runner execution is advertised as enabled.
 The unified storefront advertises the following tiers; check your account for
 current quotas, entitlements, billing availability and enabled features.
 
-| Tier | Advertised offer |
-| --- | --- |
-| Free Live | $0; Market Card v5 and 40 live calls a day after verified sign-in |
-| Researcher | $19/month; 400 live calls a day, broader research views and off-session watches where enabled |
+| Boundary | Free Live | Researcher / Invited |
+| --- | --- | --- |
+| Price / call budget | $0; 40 live calls/day | Researcher $19/month; 400/day. Invited limits come from the account. |
+| Public-fill preview | Explicit public wallet; up to 72 hours; at most 10 costliest fills | No Free clamp; published source/window limits still apply |
+| Source scan ceiling | May narrow to the final hour, with actual bounds and omitted period disclosed | Published source limits still apply |
+| Saved Leak Coach wallet | Requires Researcher or Invited | Save/manage through the account page |
+| Spread-cutoff evaluation (`max_spread_bps`) | Requires Researcher or Invited | Available within source bounds |
+| Historical view access | Requires a source grant; use a permitted `error.example` when refused | Requires a source grant; payment alone grants no view |
+| Orders / signing / custody | None | None |
+
+### Three starter prompts
+
+Use the [local starter cards](https://lab.3xmr.com/#starters) to interpolate an
+optional public wallet entirely in your browser. Pasting sends no request and
+stores no address. Only an explicit copy button copies a prompt; choosing to
+send it through your agent sends the tool input to the gateway. Never run the
+`0x...` placeholder below.
+
+- **Fill preview:** “Use 3XMR: call whoami then guide. For my public wallet
+  `0x...`, call audit_trader_fills with detail=full, no spread cutoff and up to
+  72 hours. Show at most ten costliest fills, actual coverage and any omitted
+  interval. Ask for my real address before calling.”
+- **XMR:** “Use 3XMR: call whoami then guide, then market_snapshot and regime_state
+  for XMR. Check execution toxicity and key levels; cite source times and
+  abstain if data is stale or missing.”
+- **BTC + Kalshi:** “Use 3XMR: call whoami then guide, then market_snapshot for
+  BTC. Compare Kalshi fair odds and BRTI basis with fees and expiry. Identify
+  missing inputs; do not place an order.”
 
 A plan label grants no data by itself. Research Autopilot and registered-runner
 experiments require `whoami.live.execution_enabled = true` **and** an advertised
 submission tool; a queued receipt or drafted plan is not an executed experiment.
 Never describe absent compute, uploads, sharing or scheduling as live.
 
-Research is private by default. Open Quant Lab baselines are for critique and
-replication; publishing customer research requires explicit opt-in. No tool
+Research is private by default. Open Quant Lab hypothesis prompts are for critique and
+research planning; publishing customer research requires explicit opt-in. No tool
 places brokerage orders, takes custody, signs wallets or promises profits.
 The separate `3xmr-swarm` plugin remains unlisted in both marketplaces.
 

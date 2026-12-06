@@ -1,0 +1,128 @@
+{
+  "observedAt": "2026-12-06T13:36:04.950376+00:00",
+  "sourceSha": "acad5654106f00450e61fc0e175ac785a694d9db",
+  "image": "ghcr.io/wrightpt/quant-market-api@sha256:4f1111ce53e3a56dd49f66932818cf9858b3ace7415b821fa179913d4aae0aae",
+  "gitopsSha": "1b505b157efa913bdd221197a91e7636fcb64904",
+  "toolNames": [
+    "audit_trader_fills",
+    "data_coverage",
+    "derivatives_state",
+    "flow_state",
+    "guide",
+    "liquidity_state",
+    "market_snapshot",
+    "metric_timeseries",
+    "paper_call_state",
+    "regime_state",
+    "research_catalog_search",
+    "research_data_freshness",
+    "research_discover",
+    "research_query",
+    "whoami"
+  ],
+  "toolUi": {
+    "resourceUri": "ui://3xmr/market-card-v5-paper-20261202.html",
+    "visibility": [
+      "model",
+      "app"
+    ]
+  },
+  "threadUi": {
+    "entrypoints": [
+      {
+        "type": "thread"
+      }
+    ]
+  },
+  "resourceUi": {
+    "availableDisplayModes": [
+      "inline",
+      "fullscreen"
+    ],
+    "preferredDisplayMode": "inline"
+  },
+  "cardSha256": "607e98879ccf2d82740959af750b334a02a958382ba21701ee3c3f46d0789a15",
+  "freeAuditChecks": [
+    {
+      "case": "audit_default",
+      "diagnostic": "free_preview_clamped",
+      "fills_audited": 0,
+      "isError": false,
+      "returned": 0,
+      "source": "clickhouse",
+      "window_seconds": 259200.0
+    },
+    {
+      "case": "audit_72h",
+      "diagnostic": "free_preview_clamped",
+      "fills_audited": 0,
+      "isError": false,
+      "returned": 0,
+      "source": "clickhouse",
+      "window_seconds": 259200.0
+    },
+    {
+      "case": "audit_no_wallet",
+      "error": "not_entitled",
+      "free_fix": true
+    },
+    {
+      "case": "audit_spread_cutoff",
+      "error": "not_entitled",
+      "free_fix": true
+    },
+    {
+      "case": "audit_wide",
+      "error": "not_entitled",
+      "free_fix": true
+    }
+  ],
+  "executedFallbacks": [
+    {
+      "executed": true,
+      "hours": 24,
+      "metric": "funding",
+      "rows": 286,
+      "tool": "metric_timeseries",
+      "view": "agent.hl_funding_v1"
+    },
+    {
+      "executed": true,
+      "hours": 2,
+      "metric": "spread_bps",
+      "rows": 119,
+      "tool": "metric_timeseries",
+      "view": "agent.hl_l2_book_1s_v1"
+    },
+    {
+      "executed": true,
+      "hours": 2,
+      "metric": "mid",
+      "rows": 119,
+      "tool": "metric_timeseries",
+      "view": "agent.hl_bbo_ticks_v1"
+    },
+    {
+      "executed": true,
+      "hours": 2,
+      "metric": "net_taker_notional_usd",
+      "rows": 119,
+      "tool": "metric_timeseries",
+      "view": "agent.hl_trade_flow_1s_v1"
+    },
+    {
+      "effective_window_seconds": 3600.0,
+      "executed": true,
+      "fills_audited": 0,
+      "source_bound_disclosed": true,
+      "tool": "audit_trader_fills",
+      "view": "agent.hl_trader_fills_v1"
+    },
+    {
+      "executed": true,
+      "tool": "market_snapshot",
+      "view": "agent.hl_trader_fills_v1 without wallet"
+    }
+  ],
+  "evidenceScope": "Serving process HTTP + temporary Free identity with deployed handlers and real mounted reader. No customer consent, payment, native-host or populated-ranking acceptance."
+}
