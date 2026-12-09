@@ -12,7 +12,7 @@ Serves: `3xmr#M1`, `3xmr#M2`, `3xmr#M11` (Mission v0.8; internal operator missio
 
 | Surface | Baseline State (`v0.2.2` at `d36bd79`) & Branch Status | Verdict |
 | --- | --- | --- |
-| Manifest & marketplace parity | `plugins/3xmr/plugin.json`, `plugins/3xmr/.claude-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `.claude-plugin/marketplace.json`, and root `server.json` all match version `0.2.2`, endpoint `https://toolbox.3xmr.com/mcp`, and 136-char / 92-char summaries. | **Pass** |
+| Manifest & marketplace parity | `plugins/3xmr/plugin.json`, `plugins/3xmr/.claude-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `.claude-plugin/marketplace.json`, and root `server.json` all match version `0.2.2`, endpoint `https://toolbox.3xmr.com/mcp`, and 136-char / 93-char summaries. | **Pass** |
 | Official MCP Registry (`server.json`) | Validates offline against pinned `2025-12-11` schema (`com.3xmr/research`, `streamable-http`); apex `3xmr.com` Ed25519 `MCPv1` DNS TXT proof live. Registry login/publish still unexecuted. | **Pass (pre-publish)** |
 | Wallet & secret hygiene | Zero `qma_` keys, private keys, 40-hex `0x` wallets, or private loopback/LAN endpoints in packaged files (`scripts/build-directory-package.py` deterministic 7-file archive check). | **Pass** |
 | First-time web/app user onboarding (`README.md` vs `lab.3xmr.com/connect/`) | **Baseline (`d36bd79`):** `README.md` collapsed Claude, ChatGPT, and Gemini into one generic line without deep links, `@3XMR` cues, or Gemini's `/mcp auth 3xmr` and paste-only PKCE DCR callback URI.<br>**Branch status:** **Remediated in `README.md`** on this branch (see §1.2.A–C). | **Resolved in `README.md`** |
@@ -103,7 +103,7 @@ So instead of selling fake directional signals, we packaged our live ClickHouse 
 - **No orders, no wallet signing, no API keys collected, and no hosted backtest illusions:** Server-side batch backtest runners remain gated off (`execution_enabled=false`) until isolated runner qualification completes—your agent queries deterministic facts and flags unexecuted hypotheses honestly.
 
 1-click setup for Claude, ChatGPT, Codex, Claude Code, Gemini & Cursor: **https://lab.3xmr.com/connect/**
-Plugin manifests (MIT/open thin wrapper, inspect all 7 packaged files): **https://github.com/wrightpt/3xmr-plugins**
+Plugin manifests (public thin wrapper—inspect all 7 packaged files): **https://github.com/wrightpt/3xmr-plugins**
 
 Happy to share exact OOS failure breakdowns on any of the 20 rejected trials or run Leak Coach over a public vault/leaderboard address in the comments.
 
