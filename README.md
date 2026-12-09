@@ -7,28 +7,31 @@ with `whoami`, then `guide`: the server's tool list, your entitlements, source
 clocks and capability flags determine what you can use.
 
 This package follows [Mission v0.8](https://github.com/wrightpt/repo-brain/blob/main/okf/missions/3xmr-research-arena-mission.md).
-Serves: 3xmr#M1, 3xmr#M2.
+Serves: 3xmr#M1, 3xmr#M2, 3xmr#M11.
 
 ## Connect
 
 Self-serve **Free Live** access is provisioned on sign-in at
-[your 3XMR account](https://toolbox.3xmr.com/portal/account) using an enabled provider
-(`GitHub`, `Google`, or `OpenAI` OIDC), or follow the interactive client guides
-at [the 3XMR connection page](https://lab.3xmr.com/connect/). Connect your MCP client
-through **OAuth 2.1 with S256 PKCE**; both **Dynamic Client Registration (DCR)**
-and **Client ID Metadata Documents (CIMD)** are supported when self-serve OAuth
-is active. Clients that use bearer tokens can create a scoped `qma_` API key on
-the account page and store it in their own credential store; this repository
-contains no keys, and 3XMR does not ask for your AI-provider password or API key.
+[your 3XMR account](https://toolbox.3xmr.com/portal/account) using **GitHub**
+(currently enabled in production; any additional providers shown on the sign-in
+page apply only when enabled there—each provider creates a separate unlinked
+account even when the email address matches, so always reconnect with the same
+provider), or follow the interactive client guides at
+[the 3XMR connection page](https://lab.3xmr.com/connect/). Connect your MCP client
+through **OAuth 2.1 with S256 PKCE**; **Dynamic Client Registration (DCR)** is
+supported for unregistered public PKCE clients. Clients that use bearer tokens
+can create a scoped `qma_` API key on the account page and store it in their own
+credential store; this repository contains no keys, and 3XMR does not ask for
+your AI-provider password or API key.
 
 | Client | 1-Click / CLI Setup & First-Turn Check |
 | --- | --- |
-| **Claude (Web, Desktop & Mobile)** | Open the [1-click pre-filled Claude connector](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=3XMR&connectorUrl=https%3A%2F%2Ftoolbox.3xmr.com%2Fmcp) (or [Claude setup guide](https://lab.3xmr.com/connect/#claude)) and complete OAuth. In a new chat composer, click **`+` → Connectors → toggle `3XMR` ON** before sending your prompt. *(Team/Enterprise workspaces require an organization owner to register the custom connector first.)* |
+| **Claude (Web, Desktop & Mobile)** | Open the [1-click pre-filled Claude connector](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=3XMR&connectorUrl=https%3A%2F%2Ftoolbox.3xmr.com%2Fmcp) (or [Claude setup guide](https://lab.3xmr.com/connect/#claude)) and complete OAuth. *Manual fallback:* **Customize → Connectors → Add custom connector** with URL `https://toolbox.3xmr.com/mcp`, leaving optional OAuth Client ID and Client Secret blank. In a new chat composer, click **`+` → Connectors → toggle `3XMR` ON** before sending your prompt. *(Team/Enterprise workspaces require an organization owner to register the custom connector first.)* |
 | **Claude Code** | Run `/plugin marketplace add wrightpt/3xmr-plugins` then `/plugin install 3xmr@3xmr` (or direct HTTP MCP: `claude mcp add --transport http 3xmr https://toolbox.3xmr.com/mcp`), then run `/mcp` inside Claude Code to finish browser OAuth sign-in. |
-| **ChatGPT (Web & Desktop)** | Follow the [ChatGPT setup guide](https://lab.3xmr.com/connect/#chatgpt) (or *Plugins → `+` → Add custom MCP server → Name `3XMR`, URL `https://toolbox.3xmr.com/mcp`, Auth `OAuth` → Create & install*), then start your first message with **`@3XMR`** so ChatGPT invokes `whoami` → `guide` instead of generic web search. *(Business/Enterprise workspaces require admin custom-connector enablement.)* |
-| **Codex** | Run `codex plugin marketplace add wrightpt/3xmr-plugins`, then `/plugins` → **3XMR** → Install. |
-| **Gemini (Connected Apps & Gemini CLI)** | In [Gemini Connected Apps](https://gemini.google.com/apps) ([Gemini setup guide](https://lab.3xmr.com/connect/#gemini)), add `https://toolbox.3xmr.com/mcp` with OAuth redirect URI `https://vertexaisearch.cloud.google.com/oauth-redirect`. In Gemini CLI, run `gemini mcp add --transport http 3xmr https://toolbox.3xmr.com/mcp` then `/mcp`. *(Gemini is a text-only MCP host and presents deterministic structured facts rather than rendering the interactive Market Card v5 HTML widget.)* |
-| **Cursor, Grok & other MCP clients** | Connect to `https://toolbox.3xmr.com/mcp` (`streamable-http` / `http`) via OAuth 2.1 (PKCE / DCR / CIMD) or a scoped `qma_` API key from [your 3XMR account](https://toolbox.3xmr.com/portal/account). |
+| **ChatGPT (Web & Desktop)** | Open the [3XMR Research plugin listing](https://chatgpt.com/plugins/plugin_asdk_app_6af60f3424a88191a1463dee66a52d8e?q=3XMR+Research) or follow the [ChatGPT setup guide](https://lab.3xmr.com/connect/#chatgpt) (*Custom MCP fallback:* requires an eligible paid ChatGPT plan with **Settings → Connectors / Developer Mode** enabled, plus workspace admin approval on Business/Enterprise: *Plugins → `+` → Add custom MCP server → Name `3XMR`, URL `https://toolbox.3xmr.com/mcp`, Auth `OAuth` → Create & install*). Start your first message with **`@3XMR`** so ChatGPT invokes `whoami` → `guide` instead of generic web search. |
+| **Codex** | Run `codex plugin marketplace add wrightpt/3xmr-plugins`, then `/plugins` → **3XMR** → Install (or add the server directly with `codex mcp add 3xmr --url https://toolbox.3xmr.com/mcp && codex mcp login 3xmr`). |
+| **Gemini (Connected Apps & Gemini CLI)** | In [Gemini Connected Apps](https://gemini.google.com/apps) ([Gemini setup guide](https://lab.3xmr.com/connect/#gemini)), add custom server `https://toolbox.3xmr.com/mcp` using the paste-only public-PKCE DCR callback URI `https://vertexaisearch.cloud.google.com/oauth-redirect` (paste into the redirect field only—do not open that URL directly—and leave any client-secret field empty). In Gemini CLI, run `gemini mcp add --scope user --transport http 3xmr https://toolbox.3xmr.com/mcp` followed by **`/mcp auth 3xmr`** (or authenticate headlessly with `X-API-Key`). *(Gemini is a text-only MCP host and presents deterministic structured facts rather than rendering the interactive Market Card v5 HTML widget.)* |
+| **Cursor, Grok & other MCP clients** | **Cursor:** use `cursor://anysphere.cursor-deeplink/mcp/install?name=3XMR&config=eyJ1cmwiOiJodHRwczovL3Rvb2xib3guM3htci5jb20vbWNwIn0=` (or *Settings → MCP & Indexing → Streamable HTTP `https://toolbox.3xmr.com/mcp`*, returning via `cursor://` OAuth). **Grok:** open [Grok Connectors](https://grok.com/connectors) → *Add custom connector* → `https://toolbox.3xmr.com/mcp`. **Other/headless MCP clients:** connect to `https://toolbox.3xmr.com/mcp` (`streamable-http` / `http`) via OAuth 2.1 (S256 PKCE / DCR) or a scoped `qma_` API key from [your 3XMR account](https://toolbox.3xmr.com/portal/account). |
 
 ## Use the available capabilities
 
@@ -77,10 +80,10 @@ by source tests, not a completed customer subscription or paid-user acceptance.
 
 ### Four starter prompts
 
-Use the [local starter cards](https://lab.3xmr.com/#starters) to interpolate an
-optional public wallet in your browser without sending a network request or
-storing an address on paste, or paste any of the zero-placeholder prompts below
-directly into your connected agent:
+Paste any of the self-contained, zero-placeholder prompts below directly into
+your connected agent (optional browser-local wallet interpolation that sends no
+network request and stores no address on paste is also available on the
+[3XMR starter cards page](https://lab.3xmr.com/#starters)):
 
 - **Fill preview (Leak Coach):** “Use 3XMR: call `whoami` then `guide`. Pause and
   ask me for a public Hyperliquid `0x` address—do not call `audit_trader_fills`
