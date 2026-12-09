@@ -1,6 +1,6 @@
 # 3XMR Research Plugin v0.2.2 — Onboarding Audit, Launch Posts & Pilot Feedback Kit
 
-Serves: `3xmr#M1`, `3xmr#M2`, `3xmr#M11` ([Mission v0.8](https://github.com/wrightpt/repo-brain/blob/main/okf/missions/3xmr-research-arena-mission.md)).
+Serves: `3xmr#M1`, `3xmr#M2`, `3xmr#M11` (Mission v0.8; internal operator mission spec `repo-brain:okf/missions/3xmr-research-arena-mission.md`, public overview at [lab.3xmr.com/docs](https://lab.3xmr.com/docs/)).
 
 > **Evidence & honesty boundary:** Every capability described in this kit reflects verified `0.2.2` repository manifests, the deployed 15-tool unified gateway catalog at `https://toolbox.3xmr.com/mcp` (`quant-market-api` `196c254` / GitOps `128744d`), and the public onboarding surface at `https://lab.3xmr.com` (`3xmr-agent-lab-site` `2373f2e`). In current production GitOps, **GitHub** is the active OAuth sign-in provider (`Google` and `OpenAI` OIDC remain unwired until enabled in GitOps and verified under Cutover Gates (1)–(5); each identity provider creates a separate unlinked account even if the email matches), and self-serve MCP authentication uses **OAuth 2.1 S256 PKCE + Bounded Dynamic Client Registration (DCR)** or scoped `qma_` API keys (while **Client ID Metadata Documents / CIMD** are implemented in gateway source with pinned-DNS SSRF defenses, outbound TCP 443 to arbitrary external CIMD hosts remains blocked by `CiliumNetworkPolicy` `toolbox-public-egress` until an isolated CIMD egress path is opened). `tests/fixtures/deployed-gateway-20261206.json` (`acad5654`) records the Dec 6 deployed baseline and is scheduled for refresh alongside canonical checkout fast-forward (`U-07`) after `quant-market-api` pre-launch fixes (`feat/qma-prelaunch-swarm-fixes-20261208`) deploy and this branch merges. Hosted batch backtest runners (`M9 Research Autopilot`, `execution_enabled=false`), customer bulk uploads (`M10`), and opt-in social sharing (`The Room`, `M4`) remain gated off and are never advertised as live. No 3XMR tool places orders, signs wallets, takes custody, or promises returns.
 
@@ -31,7 +31,7 @@ Serves: `3xmr#M1`, `3xmr#M2`, `3xmr#M11` ([Mission v0.8](https://github.com/wrig
 
 #### C. First-Time Gemini Users (Gemini Connected Apps & Gemini CLI) — *Remediated in `README.md`*
 1. **Paste-only public-PKCE DCR callback URI (`Resolved in README.md`):** Documented `https://vertexaisearch.cloud.google.com/oauth-redirect` for Gemini Connected Apps (`https://gemini.google.com/apps`) as a **paste-only public-PKCE DCR callback URI** (do not open directly in a browser; leave any client-secret field blank).
-2. **Gemini CLI `/mcp auth 3xmr` authentication step (`Resolved in README.md`):** Documented `gemini mcp add --scope user --transport http 3xmr https://toolbox.3xmr.com/mcp` followed by **`/mcp auth 3xmr`** (not bare `/mcp`, which only lists server status), or `X-API-Key` for headless runs.
+2. **Gemini CLI `/mcp auth 3xmr` authentication step (`Resolved in README.md`; sibling `lab.3xmr.com/connect/` `U-08` tracked pre-launch):** Documented `gemini mcp add --scope user --transport http 3xmr https://toolbox.3xmr.com/mcp` (`"httpUrl"` in `~/.gemini/settings.json`) followed by **`/mcp auth 3xmr`** (not bare `/mcp`, which only lists server status; note `lab.3xmr.com/connect/#gemini` at `2373f2e` still prints `then run /mcp` and is queued with `U-02`/`U-03`/`U-05`/`U-06` pre-launch), or `X-API-Key` for headless runs.
 3. **Text-only host expectation setting (`Resolved in README.md`):** Documented upfront that Gemini Connected Apps and Gemini CLI present deterministic structured facts in text rather than rendering the interactive `ui://3xmr/market-card-v5-paper-20261202.html` widget.
 
 #### D. Directory & Registry Reviewers (OpenAI, Anthropic, Official MCP Registry) — *Remaining External & Portal Gates*
@@ -39,7 +39,7 @@ Serves: `3xmr#M1`, `3xmr#M2`, `3xmr#M11` ([Mission v0.8](https://github.com/wrig
 2. **Staged directory bundle hygiene & blank-carousel recapture (`PLG-01` & `PLG-09` — `Remediated in 3xmr-directory-bundle-v0.2.2-20261209`; re-verify post-`9294f3d` deploy):** The earlier Dec 6 staging folder (`3xmr-directory-bundle-20261206`) mixed `3xmr-0.2.2.zip` with `0.2.1` `SHA256SUMS`, `server.json`, `review/readiness.json`, and `review/test-cases.md`, **and all 4 `carousel-v0.2.2/*-1440w.png` screenshots rendered blank `WAITING / Feed Incomplete` states** because the Dec 6 capture harness passed `GET /v1/public/market-preview` objects instead of `market_snapshot` envelopes. A clean `0.2.2`-only bundle (`3xmr-directory-bundle-v0.2.2-20261209`) has been built with live-populated `1440w` `market_snapshot` carousel captures, operator-neutral paths (zero workstation paths or personal emails), and regenerated `SHA256SUMS`; recapture once more after `quant-market-api` `feat/qma-prelaunch-swarm-fixes-20261208` deploys if UI copy changes on the serving image.
 3. **`P4` (`audit_trader_fills`) active-wallet precondition (`Open reviewer-notes gate`):** Testing the Free top-10 `costliest_fills` cap requires a reviewer-supplied public Hyperliquid wallet with **more than 10 fills inside the effective returned window** (which can narrow from 72 hours to the **final 1 hour** with `free_preview_source_bound` when the ClickHouse scan ceiling fires). Supplying a quiet wallet yields `0` fills (`isError: false`), leaving ranking-cap verification inconclusive.
 4. **Visual & packaging gates (`awc-fjr2`, `awc-cfu2`, host screencast — `Open external gates`):** Verify live desktop `#preview-card` level spacing (`awc-fjr2`), record a fresh v0.2.2 host screencast (`MP4`/`WebM`) showing live MCP App rendering + click-to-context (`ui/update-model-context`), and confirm portal upload acceptance of the top-level `3xmr/` folder inside `3xmr-0.2.2.zip` (`awc-cfu2`).
-5. **Production CIMD egress gate (`PLG-03` — `Enforced in docs`):** Although `quant-market-api` PR #135 (`196c254`) added pinned-DNS Client ID Metadata Document (CIMD) validation in gateway code, `homelab-gitops` `CiliumNetworkPolicy` (`toolbox-public-egress`) restricts outbound TCP 443 to Stripe/GitHub/Google FQDNs—causing live external CIMD fetches to time out (`3s`) with `400 invalid_client`. `README.md` and Launch Post C therefore advertise **OAuth 2.1 S256 PKCE + Bounded DCR + `qma_` keys only** until either `toolbox-public-egress` opens a dedicated CIMD egress route or `client_id_metadata_document_supported` is gated off in production.
+5. **Production CIMD egress gate (`PLG-03` — `Enforced in docs`):** Although `quant-market-api` PR #135 (`196c254`) added pinned-DNS Client ID Metadata Document (CIMD) validation in gateway code (currently emitting `client_id_metadata_document_supported: true` at `/.well-known/oauth-authorization-server` when `QMA_SELF_SERVE_LIVE=1`), `homelab-gitops` `CiliumNetworkPolicy` (`toolbox-public-egress`) restricts outbound TCP 443 to Stripe/GitHub/Google FQDNs—causing live external CIMD fetches to time out (`3s`) with `400 invalid_client`. `README.md` and Launch Post C therefore advertise **OAuth 2.1 S256 PKCE + Bounded DCR + `qma_` keys only** until either `toolbox-public-egress` opens a dedicated CIMD egress route or `client_id_metadata_document_supported` is gated off in production.
 
 ### 1.3 Missing 1-Click Setup & Starter Prompt Examples (Ready to Drop In)
 
@@ -64,7 +64,7 @@ Serves: `3xmr#M1`, `3xmr#M2`, `3xmr#M11` ([Mission v0.8](https://github.com/wrig
 
 ## 2. Ready-to-Publish Launch Posts (Four Audiences)
 
-> **Pre-publish cutover & cross-repo gate (`PLG-02` / `PLG-06` / `PLG-08`):** Hold external publication of Posts A–C and 10-user pilot invites (D1/D2) until: (1) Cutover Gates (1)–(5) are verified live on `https://toolbox.3xmr.com`, (2) `3xmr-agent-lab-site` starter/legal/support updates (`U-02`, `U-03`, `U-05`, `U-06`) are live on `https://lab.3xmr.com`, and (3) `quant-market-api` pre-launch fixes (`feat/qma-prelaunch-swarm-fixes-20261208`) are deployed. Sign-in copy below names **GitHub** (currently enabled in production; mention additional OIDC providers only after they are wired and verified live in GitOps).
+> **Pre-publish cutover & cross-repo gate (`PLG-02` / `PLG-06` / `PLG-08`):** Hold external publication of Posts A–C and 10-user pilot invites (D1/D2) until: (1) Cutover Gates (1)–(5) are verified live on `https://toolbox.3xmr.com`, (2) `3xmr-agent-lab-site` starter/legal/support/Gemini-CLI updates (`U-02`, `U-03`, `U-05`, `U-06`, `U-08`) are live on `https://lab.3xmr.com`, and (3) `quant-market-api` pre-launch fixes (`feat/qma-prelaunch-swarm-fixes-20261208`) are deployed. Sign-in copy below names **GitHub** (currently enabled in production; mention additional OIDC providers only after they are wired and verified live in GitOps).
 
 ### Audience A — Quantitative Perp & Prediction-Market Traders
 
@@ -109,56 +109,51 @@ Happy to share exact OOS failure breakdowns on any of the 20 rejected trials or 
 
 ---
 
-#### A2. X / Twitter Thread (7 Posts)
+#### A2. X / Twitter Thread (7 Posts, Each <= 280 Characters)
 
 **1/7**
-We tested 20 preregistered crypto perp, XMR cross-venue & Kalshi BTC strategies on locked out-of-sample data (`2026-10-20` → `2026-12-05`) under `M=20` Holm-Bonferroni & Deflated Sharpe gates.
+We tested 20 preregistered crypto perp, XMR & Kalshi BTC strategies on locked OOS data (2026-10-20 to 2026-12-05) under M=20 Holm-Bonferroni & DSR gates.
 
-How many cleared OOS? **0 out of 20.**
+Cleared OOS: 0/20.
 
-Instead of hiding the graveyard, we shipped it—alongside a causal L2 fill-leak auditor—inside the 3XMR Research MCP plugin:
+We shipped the graveyard + a causal L2 fill auditor as an MCP plugin:
 https://lab.3xmr.com/connect/
 
 **2/7**
-Why did `0/20` survive?
-• Kalshi `KXBTC15M` (`0/4`): `ceil(0.07 * C * P * (1 - P))` quadratic taker fees + binary adverse selection crushed naive momentum.
-• Whale-vs-Retail L/S (`E6`): `+122 bps` in-sample → `-114 bps` locked OOS.
-• Best candidate (`E4` HIP-3 `xyz` US open flow maker): `+99.6 bps` OOS, raw `p=0.0055` → **Holm `p=0.11` (`N=22/100`)**. Kept in shadow, *not* claimed live.
+Why 0/20?
+• Kalshi KXBTC15M (0/4): ceil(0.07*C*P*(1-P)) taker fees + binary adverse selection killed momentum.
+• Whale/Retail L/S (E6): +122 bps DEV -> -114 bps OOS.
+• Best (E4 HIP-3 xyz flow): +99.6 bps, raw p=0.0055 -> Holm p=0.11 (N=22/100, shadow only, not live).
 
 **3/7**
-While directional edges decayed, execution leakage & adverse selection (`Delta_AS = E[mid_ret | filled] - E[mid_ret | unfilled]`) stayed brutal OOS:
-• BTC passive wall fills: `-13.9 bps` (1m) / `-15.8 bps` (5m), with a `2.25x` fill spike on toxic sweeps.
-• SOL wall fills: `-18.8 bps` (5m), `3.0x` toxic sweep multiplier.
-• XMR `$5k` clips: `-18.1 bps` (5m).
-
-Stopping execution leaks beats chasing overfit signals.
+Directional alpha decayed, while OOS touch adverse selection (Delta_AS) stayed brutal:
+• BTC $1k wall fills: -13.9 bps (1m) / -15.8 bps (5m); 2.25x toxic sweep spike.
+• SOL $1k: -18.8 bps (5m), 3.0x sweep spike.
+• XMR $5k: -18.1 bps (5m).
+Plug execution leaks first.
 
 **4/7**
-Meet **Leak Coach (`audit_trader_fills`)** inside your own Claude, ChatGPT, Codex, or Gemini agent:
-Give it *any* public Hyperliquid `0x` address (yours, a sub-account, or a public vault).
-It joins every fill strictly to the latest pre-fill L2 book row (`book.event_ts <= fill.event_ts`, never collector receipt time—zero lookahead).
+Leak Coach (audit_trader_fills) runs in Claude, ChatGPT, Codex, Gemini or Cursor:
+Supply any public Hyperliquid 0x address (yours or a public vault).
+Every fill joins strictly to pre-fill 1s L2 book rows (book.event_ts <= fill.event_ts, never receipt clocks—0 lookahead).
 
 **5/7**
-For every fill, Leak Coach breaks out:
-• Half-spread paid to cross touch vs. L2 depth walk beyond touch
-• Signed USDC fees (maker rebates preserved; non-USDC tokens never faked as USD)
-• Stop/liquidation mark-trigger vs. sweep cost
-• Conservative fill-probability-adjusted passive savings interval—or an explicit abstention if 1s book data is missing.
+Per fill, Leak Coach isolates:
+• Touch half-spread crossed vs L2 depth walk
+• Signed USDC fees (maker rebates kept; non-USDC tokens never faked as USD)
+• Stop/liq mark-trigger vs sweep gap
+• Fill-prob-adjusted passive savings range—or abstains if 1s book data is missing.
 
 **6/7**
-Also live on **Free Live ($0, 40 live ClickHouse calls/day, no waitlist)**:
-• **Market Card v5** inline in MCP App hosts: spoof-filtered `+1 tick` persistent L2 walls, 15m taker flow & 24h empirical markout brakes.
-• **BTC ↔ Kalshi fair-odds reference:** causal official CF Benchmarks BRTI basis debiasing (`<=300s`), strike-pin abstentions & post-fee max-payable cents.
+Free Live ($0, 40 live ClickHouse calls/day on GitHub sign-in):
+• Market Card v5: spoof-filtered +1 tick L2 walls, 15m taker flow & 24h markout brakes.
+• BTC <-> Kalshi fair odds: causal official BRTI basis (<=300s), strike-pin abstentions & post-fee max-payable cents.
 
 **7/7**
-Hard safety rules:
-• 100% read-only MCP (`https://toolbox.3xmr.com/mcp`)
-• Zero wallet signing, zero custody, zero orders, zero AI-provider keys collected
-• Raw `0x` inputs are redacted from the 180-day operational `research_call_log` (transient ClickHouse `query_log` / error-log retention is capped at 7d / 3d) and never saved on Free
-
-Connect Claude, ChatGPT, Claude Code, Codex, Gemini or Cursor in 60 seconds:
-https://lab.3xmr.com/connect/
-Open plugin repo: https://github.com/wrightpt/3xmr-plugins
+Safety boundaries:
+• Read-only MCP (https://toolbox.3xmr.com/mcp): 0 signing, 0 custody, 0 orders, 0 AI keys collected.
+• Raw 0x inputs redacted from 180d research_call_log (transient ClickHouse query/error logs: 7d/3d).
+Repo: https://github.com/wrightpt/3xmr-plugins
 
 ---
 
@@ -235,17 +230,15 @@ Test the live endpoint (`Free Live`: 40 ClickHouse calls/day on verified sign-in
 
 ### Audience D — 10-User Pilot DM Invite Template
 
-#### D1. Initial Cold / Warm DM (X, Telegram, Discord — <= 120 words)
+#### D1. Initial Cold / Warm DM (X, Telegram, Discord — <= 120 Words)
 
-> Hey `<Name>` — saw your notes on `<Hyperliquid execution / Kalshi BTC markets / XMR liquidity / MCP agents>` and wanted to invite you to a small **10-user pilot** for **3XMR Research (`toolbox.3xmr.com`)** before we push our directory listings public.
+> Hey `<Name>` — saw your notes on `<topic>` and wanted to invite you to a **10-user pilot** for **3XMR Research** (`https://toolbox.3xmr.com/mcp`) before our public directory push.
 >
-> It plugs straight into your own Claude, ChatGPT, Claude Code, Codex, Gemini, or Cursor via read-only MCP (`https://toolbox.3xmr.com/mcp`) and gives your agent:
-> 1. **Leak Coach (`audit_trader_fills`):** causal pre-fill 1s L2 reconstruction on *any* public Hyperliquid `0x` address (half-spread crossed vs. depth walk vs. fees—no lookahead).
-> 2. **Market Card v5:** live 1s L2 walls, 24h empirical markout brakes, XMR Kraken/Bitfinex cross-venue depth, and Kalshi BTC fair-odds after `0.07*P*(1-P)` fees + BRTI basis.
+> It connects read-only to Claude, ChatGPT, Codex, Claude Code, Gemini, or Cursor:
+> 1. **Leak Coach (`audit_trader_fills`):** causal pre-fill 1s L2 slippage & fee decomposition on *any* public Hyperliquid `0x` (even a public vault/leaderboard wallet—zero personal linkage).
+> 2. **Market Card v5:** live 1s L2 walls, 24h markout brakes, XMR Kraken/Bitfinex spot depth, and Kalshi BTC BRTI fair odds.
 >
-> Zero custody, zero wallet signing, zero API keys collected (you can even test Leak Coach on a public leaderboard wallet so you don't link your own `0x`).
->
-> Up for a **10-minute unassisted spin** this week + 3 blunt feedback questions? Happy to unlock a complimentary **Researcher pilot tier (400 calls/day + 30-day fill audits & spread-cutoff simulations)** on your account.
+> Zero custody, signing, or keys collected. Up for a **10-minute unassisted test** + 3 blunt questions? Happy to unlock a complimentary **Researcher pilot (400 calls/day, 30d audits & spread-cutoff filters)**.
 
 #### D2. Fast Follow-Up Reply Once They Say "In"
 
@@ -278,7 +271,7 @@ Test the live endpoint (`Free Live`: 40 ClickHouse calls/day on verified sign-in
 
 ## 4. Structured 3-Volunteer Observation & 10-User Pilot Scorecard
 
-Serves: `3xmr#M1`, `3xmr#M2` ([3XMR Pilot Loop Playbook](https://github.com/wrightpt/repo-brain/blob/main/okf/playbooks/3xmr-pilot-loop.md), `quant-market-api/docs/FUNNEL_TELEMETRY.md`, `quant-market-api/docs/SHARED_PAPER_CALLS.md`).
+Serves: `3xmr#M1`, `3xmr#M2` (internal operator playbook `repo-brain:okf/playbooks/3xmr-pilot-loop.md`, `quant-market-api/docs/FUNNEL_TELEMETRY.md`, `quant-market-api/docs/SHARED_PAPER_CALLS.md`).
 
 > **Measurement & privacy rules:**
 > - **Unavailable != zero:** Report any unmeasured or restart-reset metric as `no data`, never `0`.
