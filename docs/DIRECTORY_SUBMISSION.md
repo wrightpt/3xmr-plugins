@@ -80,7 +80,7 @@ authenticated invocation for a new account or host.
   `awc-fjr2` tracks overlapping BTC level values in the captured public desktop
   preview. The screenshot preserves that defect; it is not desktop acceptance.
   The earlier receipt records both findings as deferred and unassigned in
-  `/home/cp/shared/3xmr-directory-bundle-20261206/review/readiness.json`; this
+  `review/readiness.json` inside the local directory-preparation bundle; this
   source/package change does not close either finding. Policy alignment alone
   does not resolve the dedicated reviewer sign-in requirement.
 - Five positive and three negative cases are **drafted** in the portable
@@ -121,7 +121,14 @@ Capture the unmodified public storefront in a clean browser. Keep UTC capture
 and event times, cache state, viewport sizes, source URL, browser errors and the
 matching public preview JSON. Element screenshots need a tall viewport so the
 sticky navigation does not obscure their contents. Preserve visible stale or
-missing-data states and label these as public preview captures.
+missing-data states and label these as public preview captures. When capturing
+`1440w` MCP App carousel images for directory listings, drive `Market Card v5`
+through an MCP Apps bridge fed live `market_snapshot` (`data.sections`,
+`data.kalshi`, `data.cross_venue`, `data.book_placement`, `data.decision`) and
+`metric_timeseries` tool-result envelopes—never substitute
+`GET /v1/public/market-preview` objects or uninitialized `WAITING` /
+`Feed Incomplete` renders, and scrub operator workstation paths and personal
+author emails from accompanying bundle review/evidence files.
 
 Include listing copy, the case table, release notes, a host-demo walkthrough,
 specific remaining requirements and SHA-256 file checksums beside the plugin
