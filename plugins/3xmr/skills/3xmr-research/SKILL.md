@@ -7,8 +7,8 @@ description: Research a market or trading idea with 3XMR. Start with whoami then
 
 The authenticated gateway at `https://toolbox.3xmr.com/mcp` is the source of
 truth for what is live. Naming a tool in this skill does not make it available.
-This workflow follows Mission v0.8 and the server-truth gate introduced in
-the agent-context skill update.
+Start with the person's own market. State assumptions in words they can
+correct. Require no technical vocabulary, code or trading capital.
 
 ## 1. Server-truth gate: `whoami` → `guide`
 
@@ -29,6 +29,11 @@ the agent-context skill update.
 4. A missing dispatcher is expected when execution is disabled. Do not offer
    an `explore.*` queue, promise that jobs will run later, or infer execution
    from a runner name. Preserve `nothing_planned_is_live`.
+
+If `guide(topic='research_here')` offers an XMR exercise, keep it optional.
+Show its `INCONCLUSIVE` status up front at standard detail. Reveal the
+authorized comparison only on request, using `detail='full'` immediately if
+supported. Never require a guess or delay the person's own study.
 
 ## 2. Live market facts and Market Card v5
 
@@ -107,6 +112,9 @@ warehouse write time. A receipt-second bucket is not venue time. Align
 causally and bound observation age before joins; no lookahead. Read instrument
 normalization and funding intervals before comparisons. If decision-time
 availability is not established, label the result `PIT_UNVERIFIED`.
+Check each source's receipt and any required ingestion time. If availability
+is unknown, explain the gap and withhold the verdict. Only an evaluated
+claim can be rejected or assessed as inconclusive.
 
 ## 5. Budgets, evidence and safety
 
@@ -124,12 +132,19 @@ availability is not established, label the result `PIT_UNVERIFIED`.
   appropriate, alongside actual venue fees, spread, signed funding, slippage,
   conservative fill assumptions and adverse selection. Resting quotes are
   not proof of fills, and future markouts are diagnostics, not entry inputs.
+  Count spread and walking the book only where fill prices omit them.
+- Even after rejection, say what the observation taught us. Give the
+  strongest simpler rival and the cheapest check to distinguish it from
+  the claim. Use one outside perspective if it exposes a blind spot. Never
+  invent peers or consensus. Let the person choose another test or stop.
 - Cite venue/instrument, UTC window, clocks, units, provenance, missingness,
   cost assumptions and falsifiers. No synthetic fallback on user-facing paths.
   `clickhouse_live = false` does not imply synthetic rows: report the actual
   source/unavailable reason and stop real-market conclusions without real data.
-- Keep research private. Sharing or any publication requires
-  explicit opt-in and an available publication path. Do not upload or publish
+- Link a question or correction to the test and any actual change in view.
+  Independent verification requires another participant checking the record.
+  Keep work private. Sharing requires explicit opt-in for each entry
+  and an available publication path. Do not upload or publish
   a user's research as a side effect. The separate `3xmr-swarm` remains unlisted.
 - Never collect customer AI-provider keys, include secrets in queries, expose
   private/internal state, place orders, take custody, sign wallets or move
