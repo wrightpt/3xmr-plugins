@@ -6,8 +6,8 @@ endpoint is `https://toolbox.3xmr.com/mcp`. Start every session with `whoami`,
 then `guide`: the server's tool list, your entitlements, source clocks and
 capability flags determine what you can use.
 
-This package follows [Mission v0.8](https://github.com/wrightpt/repo-brain/blob/main/okf/missions/3xmr-research-arena-mission.md).
-Serves: 3xmr#M1, 3xmr#M2.
+The [3XMR Research Constitution](CONSTITUTION.md) explains how to test your
+question, challenge the evidence and credit the people who change a conclusion.
 
 ## Connect
 
